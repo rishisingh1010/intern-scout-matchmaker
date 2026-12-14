@@ -8,4 +8,4 @@
 - [x] Verify provider validation, key isolation, and frontend search states with 35 tests.
 - [x] Preserve actionable search failures and add safe server-side status diagnostics.
 - [x] Fix automatic-search loading state by waiting for navigation readiness; verify real results and expired-job recovery.
-- [x] Complete a real TinyFish search and verify returned listings render in the existing cards; eight provider listings and exact application links passed live polling, filters, and mobile checks.
+- [x] Complete a real TinyFish search through the frontend without intercepted requests: ten validated cards and exact provider application links passed, including filters, empty-result state, and mobile checks. An earlier eight-listing search also passed, and all eight application pages returned HTTP 200.
