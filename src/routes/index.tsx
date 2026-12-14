@@ -1,23 +1,29 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowRight, ArrowUpRight, Check, CheckCheck, ChevronRight, Code2, Compass, Fingerprint, GraduationCap, Layers3, Search, ShieldCheck, Sparkles, Target, UserRound, WandSparkles } from 'lucide-react';
+import { profileCompletion } from '@/lib/internships';
+import { useProfile } from '@/components/internmatch/profile-context';
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
+export const Route = createFileRoute('/')({
+  head: () => ({ meta: [{ title: 'InternMatch AI — Your next chapter starts here' }, { name: 'description', content: 'Discover internships that fit your skills, education, and ambitions with InternMatch AI.' }, { property: 'og:title', content: 'InternMatch AI — Find your next opportunity' }, { property: 'og:description', content: 'Find the right internship, not just any internship.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
+  component: Overview,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+function Overview() {
+  const { profile } = useProfile();
+  const completion = profileCompletion(profile);
+  const features = [
+    { icon: Search, color: 'blue', title: 'Live internship search', text: 'Fresh opportunities. Real sources. One place to find your next step.' },
+    { icon: Sparkles, color: 'violet', title: 'AI skill matching', text: 'Go beyond job titles. Find opportunities that fit what you bring.' },
+    { icon: ShieldCheck, color: 'mint', title: 'Verified listings', text: 'Know where you’re applying with transparent sources and direct links.' },
+  ];
+  return <div className="overview entrance">
+    <div className="page-heading"><div><div className="eyebrow">BIG AMBITIONS. BETTER OPPORTUNITIES.</div><h1>Your next chapter starts here<span className="heading-dot">.</span></h1><p>Less endless scrolling. More opportunities that feel like you.</p></div><span className="welcome-pill"><Sparkles size={14} /> Let’s find your fit</span></div>
+    <section className="hero-banner"><div className="hero-grid" aria-hidden="true" /><div className="hero-copy"><span className="hero-badge"><span className="small-star"><Sparkles size={13} /></span> YOUR PERSONAL INTERNSHIP COPILOT</span><h2>Find the right internship,<br /><span>not just any internship.</span></h2><p>You bring the potential. We help you find the place.<br className="desktop-break" /> Discover internships tailored to your skills and ambitions.</p><Link to="/profile" className="button hero-button">Get started <ArrowRight size={17} /></Link><div className="hero-footnote"><CheckCheck size={15} /> Personalized to you <span /> No endless job boards</div></div>
+      <div className="match-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="orbit-line" /><div className="art-core"><div className="core-inner"><GraduationCap size={49} strokeWidth={1.4} /><Sparkles className="core-spark" size={20} /></div></div><div className="floating-skill skill-code"><span className="art-icon blue"><Code2 size={18} /></span> Your skills <Check size={13} /></div><div className="floating-skill skill-target"><span className="art-icon violet"><Target size={18} /></span> Your ambitions</div><div className="floating-skill skill-match"><span className="art-icon mint"><Fingerprint size={18} /></span> Your perfect fit <Sparkles size={13} /></div><span className="orbit-node node-one" /><span className="orbit-node node-two" /><span className="orbit-node node-three" /><span className="tiny-star star-one">+</span><span className="tiny-star star-two">+</span></div>
+    </section>
+    <section className="feature-grid" aria-label="Platform features">{features.map(({ icon: Icon, color, title, text }) => <article className="feature-card" key={title}><div className={`feature-icon ${color}`}><Icon size={20} strokeWidth={1.8} /></div><h3>{title}</h3><p>{text}</p></article>)}</section>
+    <div className="overview-grid"><section className="panel profile-panel"><div className="panel-heading"><h2><UserRound size={18} /> A great match starts with you</h2><span className="subtle-label">YOUR PROFILE</span></div><p>Tell us a little about yourself. We’ll take it from there.</p><div className="completion-row"><span>Profile strength</span><strong>{completion}% <span>complete</span></strong></div><div className="progress-track"><div style={{ width: `${completion}%` }} /></div><div className="profile-checks">{[{ label: 'Add your skills & preferred roles', done: profile.skills.length > 0 && !!profile.roles }, { label: 'Tell us about your education', done: !!profile.degree && !!profile.graduationYear }, { label: 'Set your location & interests', done: !!profile.location && profile.domains.length > 0 }].map(item => <div key={item.label}><span className={`check-circle ${item.done ? 'done' : ''}`}>{item.done ? <Check size={12} /> : <span />}</span><span>{item.label}</span></div>)}</div><Link to="/profile" className="button secondary-button">{completion ? 'Continue your profile' : 'Complete your profile'} <ArrowRight size={16} /></Link></section>
+    <section className="panel how-panel"><div className="panel-heading"><h2><WandSparkles size={18} /> From potential to possibility</h2></div><p>Your next opportunity, in three simple steps.</p><div className="steps">{[{ icon: UserRound, title: 'Make it personal', text: 'Add your skills, education, and what you’re looking for.' }, { icon: Layers3, title: 'Choose your search', text: 'Discover freely, target companies, or get the best of both.' }, { icon: Target, title: 'Find your fit', text: 'Explore your matches and apply directly at the source.' }].map((step, i) => <div className="step" key={step.title}><span className="step-number">0{i + 1}</span><div><h3>{step.title}</h3><p>{step.text}</p></div>{i === 2 && <span className="step-spark"><Sparkles size={17} /></span>}</div>)}</div></section></div>
+    <section className="opportunities-panel"><div className="section-heading"><div><h2>Your opportunities, all in one place</h2><p>A little preparation today. A world of possibilities tomorrow.</p></div><Link to="/internships">Explore internships <ArrowUpRight size={16} /></Link></div><div className="overview-empty"><div className="empty-visual"><Compass size={27} strokeWidth={1.5} /><span className="empty-spark"><Sparkles size={11} /></span></div><div><h3>Your next opportunity is waiting to be discovered</h3><p>Complete your profile to get ready for your first personalized search.</p></div><Link to="/profile" className="empty-link">Start with your profile <ChevronRight size={15} /></Link></div></section>
+    <div className="bottom-note"><ShieldCheck size={14} /> Real opportunities. Transparent matches. Your future, on your terms.</div>
+  </div>;
 }

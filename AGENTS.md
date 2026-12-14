@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## InternMatch AI architecture
+- Keep the shared workspace shell and in-memory student profile provider around the root Outlet so profile edits survive navigation without implying persistent storage.
+- Keep search DTO validation, profile rules, filters, and the credential-free API adapter in src/lib/internships.ts; render only validated provider listings, never seeded internship/company records.
+- Keep provider secrets and future private search integrations in server-only modules; the browser adapter may only call a public credential-free endpoint.
+- Store results filters in validated URL search parameters so navigation and shared links retain their selections.
+- Use semantic dark-navy design tokens from src/styles.css and the matching graduation-cap favicon for a consistent brand.
