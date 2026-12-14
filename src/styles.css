@@ -215,7 +215,12 @@ h1,h2,h3 { font-family: var(--font-display); font-weight: 600; color: var(--fore
 h1 { text-shadow: var(--neon-text); }
 .app-layout { display: flex; min-height: 100vh; }
 .sidebar { width: 228px; flex-shrink: 0; background: var(--sidebar); border-right: 1px solid var(--border); position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; flex-direction: column; padding: 31px 18px 0; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--foreground); font: 600 16px var(--font-display); letter-spacing: -0.2px; white-space: nowrap; }
+.brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; text-align: center; color: var(--foreground); font: 600 22px var(--font-display); letter-spacing: -0.2px; white-space: nowrap; }
+.sidebar .brand { font-size: 22px; gap: 12px; }
+.sidebar .brand-mark { width: 56px; height: 56px; border-radius: 17px; }
+.sidebar .brand-mark > svg { width: 36px; height: 36px; }
+.sidebar .brand-spark { right: 5px; top: 5px; }
+.sidebar .brand-ai { font-size: 13px; }
 .brand-mark { position: relative; width: 35px; height: 35px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; color: var(--primary-foreground); background: var(--primary); box-shadow: 0 0 12px var(--glow); }
 .brand-spark { position: absolute; right: 3px; top: 2px; }
 .brand-ai { color: var(--accent-foreground); font-size: 11px; letter-spacing: 0; background: var(--blue-soft); padding: 3px 5px; border-radius: 4px; margin-left: 1px; }
