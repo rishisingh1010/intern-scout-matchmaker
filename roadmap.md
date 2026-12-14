@@ -5,7 +5,7 @@
 - [x] Add honest results states, filters, and a typed API integration boundary.
 - [x] Verify desktop/mobile flows and profile/filter rules.
 - [x] Connect TinyFish server-only search with protected asynchronous polling.
-- [x] Verify provider validation, key isolation, and frontend search states with 29 tests.
+- [x] Verify provider validation, key isolation, and frontend search states with 35 tests.
 - [x] Preserve actionable search failures and add safe server-side status diagnostics.
 - [x] Fix automatic-search loading state by waiting for navigation readiness; verify real results and expired-job recovery.
-- [ ] Complete a real TinyFish search and verify returned listings render in the existing cards.
+- [x] Complete a real TinyFish search and verify returned listings render in the existing cards; eight provider listings and exact application links passed live polling, filters, and mobile checks.
