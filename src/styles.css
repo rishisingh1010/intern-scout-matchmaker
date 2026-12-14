@@ -166,40 +166,40 @@
   --color-mint-soft: var(--mint-soft);
 }
 :root, .dark {
-  color-scheme: dark;
-  --background: oklch(0.2 0.036 275);
-  --foreground: oklch(0.97 0.008 275);
-  --card: oklch(0.265 0.045 274);
+  color-scheme: light;
+  --background: oklch(0.925 0.018 78);
+  --foreground: oklch(0.3 0.022 58);
+  --card: oklch(0.98 0.012 85);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.61 0.19 273);
-  --primary-foreground: oklch(0.99 0.003 260);
-  --secondary: oklch(0.315 0.048 275);
-  --secondary-foreground: oklch(0.93 0.02 260);
-  --muted: oklch(0.29 0.035 274);
-  --muted-foreground: oklch(0.78 0.027 275);
-  --accent: oklch(0.36 0.065 274);
-  --accent-foreground: oklch(0.84 0.075 275);
-  --border: oklch(0.37 0.038 275);
-  --input: oklch(0.42 0.046 275);
+  --primary: oklch(0.48 0.065 58);
+  --primary-foreground: oklch(0.99 0.009 85);
+  --secondary: oklch(0.9 0.024 75);
+  --secondary-foreground: oklch(0.35 0.027 58);
+  --muted: oklch(0.91 0.017 78);
+  --muted-foreground: oklch(0.46 0.024 62);
+  --accent: oklch(0.86 0.036 72);
+  --accent-foreground: oklch(0.43 0.06 58);
+  --border: oklch(0.83 0.022 75);
+  --input: oklch(0.76 0.027 70);
   --ring: var(--primary);
-  --sidebar: oklch(0.18 0.033 275);
-  --blue-soft: oklch(0.34 0.07 273);
-  --violet: oklch(0.77 0.12 295);
-  --violet-soft: oklch(0.34 0.07 295);
-  --mint: oklch(0.82 0.15 175);
-  --mint-soft: oklch(0.33 0.045 175);
-  --hero-start: oklch(0.32 0.075 273);
-  --hero-end: oklch(0.245 0.046 288);
-  --hero-text: oklch(0.87 0.037 275);
-  --hero-button: oklch(0.985 0.006 265);
-  --hero-button-text: oklch(0.25 0.074 265);
-  --glow: oklch(0.64 0.17 282 / 0.16);
+  --sidebar: oklch(0.965 0.016 82);
+  --blue-soft: oklch(0.88 0.031 72);
+  --violet: oklch(0.46 0.046 32);
+  --violet-soft: oklch(0.91 0.026 48);
+  --mint: oklch(0.42 0.06 157);
+  --mint-soft: oklch(0.92 0.025 148);
+  --hero-start: oklch(0.875 0.036 73);
+  --hero-end: oklch(0.95 0.023 84);
+  --hero-text: oklch(0.42 0.04 58);
+  --hero-button: var(--primary);
+  --hero-button-text: var(--primary-foreground);
+  --glow: oklch(0.65 0.065 68 / 0.1);
   --neon-text: none;
-  --workspace-background: radial-gradient(ellipse 760px 520px at 95% 0%, color-mix(in oklch, var(--violet) 12%, transparent), transparent 75%), radial-gradient(ellipse 680px 580px at 5% 65%, color-mix(in oklch, var(--primary) 7%, transparent), transparent 78%), var(--background);
-  --shadow-ink: oklch(0 0 0 / 0.5);
-  --destructive: oklch(0.73 0.15 24);
+  --workspace-background: radial-gradient(ellipse 760px 520px at 95% 0%, color-mix(in oklch, var(--card) 65%, transparent), transparent 75%), var(--background);
+  --shadow-ink: oklch(0.3 0.022 58 / 0.1);
+  --destructive: oklch(0.48 0.16 24);
 }
 body { margin: 0; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-size: 14px; }
 button, input, select, textarea { font: inherit; }
@@ -264,7 +264,7 @@ h1 { font-size: clamp(28px, 2.8vw, 36px); font-weight: 500; letter-spacing: -0.6
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 11px; padding: 11px 17px; border-radius: 7px; font-size: 11px; font-weight: 650; min-height: 40px; transition: transform 150ms, background 150ms, box-shadow 150ms; white-space: nowrap; }
 .button:hover { transform: translateY(-1px); }
 .hero-button { background: var(--hero-button); color: var(--hero-button-text); box-shadow: 0 3px 12px var(--shadow-ink); min-width: 133px; }
-.hero-button:hover { background: var(--secondary-foreground); }
+.hero-button:hover { background: var(--accent-foreground); }
 .primary-button { background: var(--primary); color: var(--primary-foreground); box-shadow: none; }
 .primary-button:hover { background: color-mix(in oklch, var(--primary) 85%, var(--foreground)); }
 .secondary-button { background: var(--secondary); color: var(--secondary-foreground); border: 1px solid var(--border); }

@@ -34,4 +34,4 @@ use the editor.
 - Keep search DTO validation, profile rules, filters, and the credential-free API adapter in src/lib/internships.ts; render only validated provider listings, never seeded internship/company records.
 - Keep provider secrets and future private search integrations in server-only modules; the browser adapter may only call a public credential-free endpoint.
 - Store results filters in validated URL search parameters so navigation and shared links retain their selections.
-- Keep typography, black surfaces, restrained neon accents, gradients, and shadows in semantic tokens in src/styles.css; load the shared font in the root head so all workspace pages stay consistent.
+- Keep typography, surfaces, accents, gradients, and shadows in semantic tokens in src/styles.css; load the shared font in the root head so all workspace pages stay consistent across palette changes.
