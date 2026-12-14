@@ -21,6 +21,6 @@ export const pollInternshipSearch = createServerFn({ method: 'POST' })
     if (!apiKey || !secret) return { ok: false, message: 'TinyFish search is not configured. Please check the saved search secrets.' };
     const { pollTinyFishSearch, searchFailure } = await import('./tinyfish.server');
     try {
-      return await pollTinyFishSearch(data.token, apiKey, secret);
+      return await pollTinyFishSearch(data.token, apiKey, secret, data.skills ?? []);
     } catch (error) { return searchFailure(error, 'poll'); }
   });

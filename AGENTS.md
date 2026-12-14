@@ -36,5 +36,6 @@ use the editor.
 - Require an expiring signed job capability before polling TinyFish; never expose account run history, raw provider errors, or credentials to visitors.
 - Return only allowlisted actionable search errors and log HTTP/job status without provider bodies or tokens, so failures remain diagnosable without leaking secrets.
 - Start automatic search mutations only when router navigation is idle, so navigation does not detach their pending result observer.
+- Keep the abortable search lifecycle and exponential polling in internship-search.ts; start one TinyFish job per attempt, return completed results immediately, and keep the timeout retryable.
 - Store results filters in validated URL search parameters so navigation and shared links retain their selections.
 - Keep typography, surfaces, accents, gradients, and shadows in semantic tokens in src/styles.css; load the shared font in the root head so all workspace pages stay consistent across palette changes.

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyProfile } from '@/lib/internships';
-import { searchProfileSchema, parseTinyFishResult } from '@/lib/tinyfish';
+import { searchProfileSchema, parseTinyFishResult, monthlyInrStipend } from '@/lib/tinyfish';
 import { buildSearchTask, signJob, verifyJob, startTinyFishSearch, pollTinyFishSearch, searchFailure } from '@/lib/tinyfish.server';
 
 const profile = { ...emptyProfile, skills: ['React'], roles: 'Developer', degree: 'B.Tech', graduationYear: '2027' };
@@ -33,6 +33,34 @@ describe('TinyFish search boundary', () => {
     expect(task.goal).toContain('Never invent');
     expect(task.goal).toContain('Do not sign in, apply, submit forms');
     expect(task.goal).not.toContain('resume');
+  });
+  it('limits work to five unique listings and only seven essential fields', () => {
+    const task = buildSearchTask(profile);
+    expect(task.goal).toContain('at most 5 unique');
+    expect(task.goal).toContain('Stop immediately after 5');
+    expect(task.goal).toContain('Do not revisit pages');
+    expect(task.agent_config.max_duration_seconds).toBe(120);
+    expect(Object.keys(task.output_schema.properties.internships.items.properties)).toEqual(['company', 'title', 'requiredSkills', 'location', 'stipend', 'deadline', 'applicationUrl']);
+  });
+  it('deduplicates listings, preserves apply URLs, limits results to five, and computes skills locally', () => {
+    const listings = Array.from({ length: 6 }, (_, index) => ({
+      company: `Fixture ${index}`, title: 'Engineering Intern', requiredSkills: ['React', 'SQL'], location: 'India',
+      stipend: '₹15,000/month', deadline: 'Not specified', applicationUrl: `https://example.com/jobs/${index}`,
+    }));
+    const result = parseTinyFishResult({ internships: [
+      { ...listings[0], applicationUrl: 'https://example.com/jobs/0?utm_source=test' },
+      ...listings,
+    ] }, ['React']);
+    expect(result).toHaveLength(5);
+    expect(result[0]).toMatchObject({ applicationUrl: 'https://example.com/jobs/0?utm_source=test', matchedSkills: ['React'], missingSkills: ['SQL'], match: 50, stipend: 15000, source: 'example.com' });
+    expect(new Set(result.map(item => `${item.company}|${item.title}`)).size).toBe(5);
+  });
+  it('only derives numeric filters from explicit monthly INR stipends', () => {
+    expect(monthlyInrStipend('₹15,000/month')).toBe(15000);
+    expect(monthlyInrStipend('INR 12000 per month')).toBe(12000);
+    expect(monthlyInrStipend('₹15,000 total')).toBe(0);
+    expect(monthlyInrStipend('$100/month')).toBe(0);
+    expect(monthlyInrStipend('Not disclosed')).toBe(0);
   });
   it('requires a valid unexpired capability for job access', async () => {
     const token = await signJob('run-test', testSecret, 1000);
@@ -81,7 +109,7 @@ describe('TinyFish search boundary', () => {
   });
   it('never displays a non-HTTPS application link', () => {
     // Synthetic output solely to exercise URL validation; never rendered by the app.
-    const listing = { id: 'test', company: 'Test fixture', title: 'Test', location: 'Not specified', workMode: 'Remote', match: 0, requiredSkills: [], matchedSkills: [], missingSkills: [], stipend: 0, stipendLabel: 'Not disclosed', duration: 'Not specified', eligibility: 'Not specified', deadline: 'Not specified', source: 'Test', applicationUrl: 'javascript:alert(1)', domain: 'Technology', status: 'Open' };
+    const listing = { company: 'Test fixture', title: 'Test', location: 'Not specified', requiredSkills: [], stipend: 'Not disclosed', deadline: 'Not specified', applicationUrl: 'javascript:alert(1)' };
     expect(parseTinyFishResult({ internships: [listing] })).toEqual([]);
     expect(parseTinyFishResult({ internships: [{ ...listing, applicationUrl: 'https://example.com/apply' }] })).toHaveLength(1);
   });
