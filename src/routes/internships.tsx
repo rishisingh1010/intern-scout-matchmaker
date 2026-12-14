@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useRouterState } from '@tanstack/react-router';
 import { useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { startInternshipSearch, pollInternshipSearch } from '@/lib/tinyfish.functions';
@@ -18,6 +18,7 @@ function Internships() {
   const filters = Route.useSearch();
   const navigate = Route.useNavigate();
   const attempted = useRef(false);
+  const navigationReady = useRouterState({ select: state => state.status === 'idle' && !state.isLoading });
   const start = useServerFn(startInternshipSearch);
   const poll = useServerFn(pollInternshipSearch);
   const controller = useRef<AbortController | null>(null);
@@ -48,7 +49,7 @@ function Internships() {
     return result.internships;
   }, onMutate: () => { timestamp.current = new Date().toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } });
   const validation = validateProfile(profile);
-  useEffect(() => { if (filters.run && !attempted.current && !validation) { attempted.current = true; mutation.mutate(profile); } }, [filters.run, validation, profile, mutation.mutate]);
+  useEffect(() => { if (navigationReady && filters.run && !attempted.current && !validation) { attempted.current = true; mutation.mutate(profile); } }, [navigationReady, filters.run, validation, profile, mutation.mutate]);
   const update = (key: 'workMode' | 'location' | 'minMatch' | 'stipend' | 'domain' | 'status', value: string | number) => { void navigate({ to: '.', search: previous => ({ ...previous, [key]: value || undefined }), replace: true }); };
   const activeFilters = Boolean(filters.workMode || filters.location || filters.minMatch || filters.stipend || filters.domain || filters.status);
   const items = filterInternships(mutation.data ?? [], { workMode: filters.workMode ?? '', location: filters.location ?? '', minMatch: Math.max(0, Math.min(100, filters.minMatch ?? 0)), stipend: Math.max(0, filters.stipend ?? 0), domain: filters.domain ?? '', status: filters.status ?? '' });

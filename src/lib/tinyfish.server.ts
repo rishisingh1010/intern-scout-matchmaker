@@ -5,6 +5,28 @@ import { parseTinyFishResult, type TinyFishSearchResult } from './tinyfish';
 const base = 'https://agent.tinyfish.ai/v1';
 const runSchema = z.object({ run_id: z.string().min(1).max(200), status: z.enum(['PENDING', 'RUNNING', 'COMPLETED', 'FAILED', 'CANCELLED']).optional(), result: z.unknown().optional(), error: z.unknown().optional() });
 const encoder = new TextEncoder();
+const publicErrors = new Set([
+  'This search has expired or is invalid. Start a new search.',
+  'TinyFish rejected the search authorization. Please check the saved API key and account permissions.',
+  'TinyFish search credits are unavailable. Please check your TinyFish account.',
+  'TinyFish is busy. Please try again shortly.',
+  'TinyFish is unavailable right now. Please try again.',
+  'TinyFish could not start this search. Please try again.',
+  'TinyFish returned an unexpected search response.',
+  'TinyFish could not complete this search. Please try again or broaden your preferences.',
+  'TinyFish returned an unexpected search status.',
+  'TinyFish did not return valid internship data. Please try again.',
+]);
+
+export function searchFailure(error: unknown, phase: 'start' | 'poll'): TinyFishSearchResult {
+  const message = error instanceof Error && publicErrors.has(error.message) ? error.message :
+    (error instanceof Error || error instanceof DOMException) && (error.name === 'TimeoutError' || error.name === 'AbortError') ?
+      'TinyFish took too long to respond. Please try again shortly.' :
+      'TinyFish returned an unreadable response or could not be reached. Please try again.';
+  // Never log provider bodies, student data, capabilities, or credentials.
+  console.error('TinyFish search failure', { phase, message });
+  return { ok: false, message };
+}
 
 async function signingKey(secret: string) {
   return crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
@@ -33,6 +55,7 @@ async function request(path: string, apiKey: string, body?: object) {
     ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(25000),
   });
   if (!response.ok) {
+    console.error('TinyFish HTTP failure', { operation: body ? 'start' : 'poll', status: response.status });
     if (response.status === 401 || response.status === 403) throw new Error('TinyFish rejected the search authorization. Please check the saved API key and account permissions.');
     if (response.status === 402) throw new Error('TinyFish search credits are unavailable. Please check your TinyFish account.');
     if (response.status === 429) throw new Error('TinyFish is busy. Please try again shortly.');
@@ -64,7 +87,10 @@ export async function pollTinyFishSearch(token: string, apiKey: string, jobSecre
   const run = await request(`/runs/${encodeURIComponent(id)}?screenshots=none&html=none`, apiKey);
   if (run.run_id !== id) throw new Error('TinyFish returned an unexpected search response.');
   if (run.status === 'COMPLETED' && !run.error) return { ok: true, status: 'completed', internships: parseTinyFishResult(run.result) };
-  if (run.status === 'FAILED' || run.status === 'CANCELLED' || run.error) throw new Error('TinyFish could not complete this search. Please try again or broaden your preferences.');
+  if (run.status === 'FAILED' || run.status === 'CANCELLED' || run.error) {
+    console.error('TinyFish job ended unsuccessfully', { status: run.status ?? 'unknown', hasError: Boolean(run.error) });
+    throw new Error('TinyFish could not complete this search. Please try again or broaden your preferences.');
+  }
   if (run.status !== 'PENDING' && run.status !== 'RUNNING') throw new Error('TinyFish returned an unexpected search status.');
   return { ok: true, status: 'pending', token };
 }

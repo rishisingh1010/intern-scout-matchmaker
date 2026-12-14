@@ -1,13 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyProfile } from '@/lib/internships';
 import { searchProfileSchema, parseTinyFishResult } from '@/lib/tinyfish';
-import { buildSearchTask, signJob, verifyJob, startTinyFishSearch, pollTinyFishSearch } from '@/lib/tinyfish.server';
+import { buildSearchTask, signJob, verifyJob, startTinyFishSearch, pollTinyFishSearch, searchFailure } from '@/lib/tinyfish.server';
 
 const profile = { ...emptyProfile, skills: ['React'], roles: 'Developer', degree: 'B.Tech', graduationYear: '2027' };
 const testSecret = 'unit-test-signing-value-only';
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('TinyFish search boundary', () => {
+  it('preserves actionable authorization failures without leaking unknown errors to visitors or logs', () => {
+    const logger = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const message = 'TinyFish rejected the search authorization. Please check the saved API key and account permissions.';
+    expect(searchFailure(new Error(message), 'start')).toEqual({ ok: false, message });
+    const result = searchFailure(new Error('private-provider-details'), 'poll');
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).not.toContain('private-provider-details');
+    expect(JSON.stringify(logger.mock.calls)).not.toContain('private-provider-details');
+  });
+  it('returns a clear recoverable response for a provider timeout', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(searchFailure(new DOMException('private-provider-details', 'TimeoutError'), 'poll')).toEqual({ ok: false, message: 'TinyFish took too long to respond. Please try again shortly.' });
+  });
   it('rejects invalid and oversized student input before provider calls', () => {
     expect(searchProfileSchema.safeParse(emptyProfile).success).toBe(false);
     expect(searchProfileSchema.safeParse({ ...profile, resume: 'a'.repeat(12001) }).success).toBe(false);
